@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Playwright
+# (browser binaries Playwright downloads locally — don't commit them)
+ms-playwright/
+
+# Project output — results of running the scraper, not source code
+*.xlsx
+leads*.xlsx
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor configs
+.vscode/
+.idea/
