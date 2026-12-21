@@ -52,7 +52,7 @@ async def main():
                 except Exception as e:
                     logger.debug(f"Кнопка cookie-баннера '{btn_text}' не найдена или не кликнулась: {e}")
 
-            search_box = page.locator('input#searchboxinput')
+            search_box = page.locator('input[name="q"], input#searchboxinput, input[role="combobox"]').first
             await search_box.click()
             await human_delay(0.3, 0.7)
             await search_box.fill(SEARCH_QUERY)
