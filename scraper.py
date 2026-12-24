@@ -149,53 +149,58 @@ async def open_card_and_extract(page: Page, card) -> Optional[Lead]:
     except Exception as e:
         logger.warning(f"Ошибка при парсинге карточки '{lead.name or 'неизвестно'}': {e}")
 
-    return lead
+    return lead if lead.name.strip() else None
 
 
-def export_to_excel(leads: list, filename: str) -> None:
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "Leads"
+def export_to_excel(leads: list, filename: str) -> bool:
+    try:
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Leads"
 
-    headers = ["Название", "Телефон", "Веб-сайт", "Адрес", "Рейтинг", "Кол-во отзывов"]
-    ws.append(headers)
+        headers = ["Название", "Телефон", "Веб-сайт", "Адрес", "Рейтинг", "Кол-во отзывов"]
+        ws.append(headers)
 
-    header_fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
-    header_font = Font(bold=True, color="FFFFFF", size=11)
-    header_alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        header_fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
+        header_font = Font(bold=True, color="FFFFFF", size=11)
+        header_alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
-    for col_idx, _ in enumerate(headers, start=1):
-        cell = ws.cell(row=1, column=col_idx)
-        cell.fill = header_fill
-        cell.font = header_font
-        cell.alignment = header_alignment
+        for col_idx, _ in enumerate(headers, start=1):
+            cell = ws.cell(row=1, column=col_idx)
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = header_alignment
 
-    ws.row_dimensions[1].height = 22
+        ws.row_dimensions[1].height = 22
 
-    for lead in leads:
-        ws.append([
-            lead.name,
-            lead.phone,
-            lead.website,
-            lead.address,
-            lead.rating,
-            lead.reviews_count,
-        ])
+        for lead in leads:
+            ws.append([
+                lead.name,
+                lead.phone,
+                lead.website,
+                lead.address,
+                lead.rating,
+                lead.reviews_count,
+            ])
 
-    for row in ws.iter_rows(min_row=2, max_row=ws.max_row):
-        for cell in row:
-            cell.alignment = Alignment(vertical="center", wrap_text=True)
+        for row in ws.iter_rows(min_row=2, max_row=ws.max_row):
+            for cell in row:
+                cell.alignment = Alignment(vertical="center", wrap_text=True)
 
-    for col_idx, header in enumerate(headers, start=1):
-        col_letter = get_column_letter(col_idx)
-        max_length = len(header)
-        for row_idx in range(2, ws.max_row + 1):
-            value = ws.cell(row=row_idx, column=col_idx).value
-            if value:
-                max_length = max(max_length, len(str(value)))
-        ws.column_dimensions[col_letter].width = min(max_length + 4, 60)
+        for col_idx, header in enumerate(headers, start=1):
+            col_letter = get_column_letter(col_idx)
+            max_length = len(header)
+            for row_idx in range(2, ws.max_row + 1):
+                value = ws.cell(row=row_idx, column=col_idx).value
+                if value:
+                    max_length = max(max_length, len(str(value)))
+            ws.column_dimensions[col_letter].width = min(max_length + 4, 60)
 
-    ws.freeze_panes = "A2"
+        ws.freeze_panes = "A2"
 
-    wb.save(filename)
-    logger.info(f"Готово! Данные сохранены в файл: {filename}")
+        wb.save(filename)
+        logger.info(f"Готово! Данные сохранены в файл: {filename}")
+        return True
+    except (OSError, PermissionError) as e:
+        logger.error(f"Не удалось сохранить Excel-файл '{filename}': {e}")
+        return False
