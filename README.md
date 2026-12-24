@@ -23,7 +23,7 @@ An asynchronous Python tool that collects publicly available business informatio
 ## Project Structure
 
 ```text
-google-maps-lead-scraper/
+b2b-google-maps-parser/
 │
 ├── main.py          # Application entry point and CLI
 ├── scraper.py       # Scraping logic and Excel export
