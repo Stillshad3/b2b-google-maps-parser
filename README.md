@@ -6,16 +6,18 @@ An asynchronous Python tool that collects publicly available business informatio
 
 - Search Google Maps using custom queries.
 - Extract business names, phone numbers, websites, addresses, ratings and review counts.
-- Scroll through search results automatically.
-- Avoid duplicate business entries.
-- Export collected data to a formatted Excel (`.xlsx`) file.
+- Automatically scroll through search results.
+- Skip duplicate business entries.
+- Export collected data to formatted Excel (`.xlsx`) files.
 - Configurable search query, output file and result limit.
 - Headless browser mode.
-- Logging and basic error handling.
+- Input validation and error handling.
+- Logging for execution monitoring.
+- Automatic creation of output directories.
 
 ## Tech Stack
 
-- Python
+- Python 3.10+
 - Playwright
 - Asyncio
 - OpenPyXL
@@ -26,7 +28,7 @@ An asynchronous Python tool that collects publicly available business informatio
 b2b-google-maps-parser/
 │
 ├── main.py          # Application entry point and CLI
-├── scraper.py       # Scraping logic and Excel export
+├── scraper.py       # Data extraction and Excel export
 ├── requirements.txt # Project dependencies
 └── README.md
 ```
@@ -37,12 +39,13 @@ b2b-google-maps-parser/
 
 ```bash
 git clone https://github.com/Stillshad3/b2b-google-maps-parser.git
+cd b2b-google-maps-parser
 ```
 
 2. Install dependencies:
 
 ```bash
-pip install playwright openpyxl
+pip install -r requirements.txt
 ```
 
 3. Install Chromium:
@@ -103,12 +106,22 @@ The scraper collects the following information:
 - Rating
 - Number of reviews
 
-The results are saved in an Excel spreadsheet with formatted headers, adjusted column widths and frozen header rows.
+The results are saved in an Excel spreadsheet with formatted headers, adjusted column widths, filters and frozen header rows.
+
+## Error Handling
+
+- Validates command-line arguments before execution.
+- Handles browser and page interaction errors.
+- Logs scraping errors and execution progress.
+- Closes browser resources after execution.
+- Reports Excel export failures.
+- Uses exit codes to indicate execution status.
 
 ## Limitations
 
 - Google Maps may change its page structure, which can break selectors.
 - Some business listings may not contain all requested information.
+- Duplicate detection depends on available business details.
 - Scraping speed and available results depend on Google Maps.
 - CAPTCHA and anti-automation mechanisms may interrupt execution.
 
